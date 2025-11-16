@@ -11,8 +11,7 @@ public class JenkinsCiCdController {
 
     @GetMapping("/status")
     public CiCdResponse getJenkinsCiCdStatus() {
-        return new CiCdResponse(
-                "Jenkins CI/CD pipeline executed successfully",
+        return new CiCdResponse("Jenkins CI/CD pipeline executed successfully",
                 "SUCCESS"
         );
     }
