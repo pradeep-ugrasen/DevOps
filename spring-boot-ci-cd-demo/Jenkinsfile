@@ -1,0 +1,54 @@
+pipeline {
+    agent any
+
+    tools {
+        maven 'Maven'
+    }
+
+    environment {
+        EMAIL_TO = 'pradeep.ugrasen@gmail.com'
+    }
+
+    stages {
+
+        stage('SCM Checkout') {
+            steps {
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: '*/main']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/pradeep-ugrasen/DevOps.git'
+                    ]]
+                ])
+            }
+        }
+
+        stage('Build Process') {
+            steps {
+                dir('spring-boot-ci-cd-demo') {
+                    sh 'mvn clean install'
+                }
+            }
+        }
+
+        stage('Deploy to Container') {
+            steps {
+                echo 'Deployment step goes here'
+            }
+        }
+    }
+
+    post {
+        always {
+           emailext attachLog: true, body: '''<html>
+            <body>
+             <p>Job: ${JOB_NAME}</p>
+            <p>Build: #${BUILD_NUMBER}</p>
+            <p>Status: ${BUILD_STATUS}</p>
+            <p><a href="${BUILD_URL}">View Build</a></p>
+            </body>
+            </html>
+            ''', mimeType: 'text/html', replyTo: 'pradeep.ugrasen@gmail.com', subject: 'Build Status: ${BUILD_STATUS}', to: 'pradeep.ugrasen@gmail.com'
+        }
+    }
+}
